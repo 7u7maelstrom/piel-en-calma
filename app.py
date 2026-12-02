@@ -10,10 +10,11 @@ import re
 import secrets
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
 import requests
@@ -24,6 +25,7 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "bookings.sqlite3")))
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 try:
     APP_TIMEZONE = ZoneInfo(os.environ.get("APP_TIMEZONE", "America/Mexico_City"))
 except Exception:
@@ -74,7 +76,7 @@ def configured_time_slots() -> list[str]:
 
 
 def payment_configuration() -> tuple[str, bool]:
-    """No habilita cobros hasta que exista configuración completa y HTTPS."""
+    """Habilita checkout solo con credenciales correctas, HTTPS, privacidad y DB persistente."""
     mode = os.environ.get("MP_MODE", "test").strip().lower()
     token = os.environ.get("MP_ACCESS_TOKEN", "").strip()
     webhook_secret = os.environ.get("MP_WEBHOOK_SECRET", "").strip()
@@ -94,15 +96,26 @@ def payment_configuration() -> tuple[str, bool]:
     else:
         valid_token = False
 
-    privacy_published = os.environ.get("AVISO_PRIVACIDAD_PUBLICADO", "false").strip().lower() == "true"
-    production_secret_ready = mode != "production" or bool(os.environ.get("SECRET_KEY", "").strip())
+    # Acepta el nombre usado en versiones anteriores y el nombre del .env.example.
+    privacy_published = (
+        os.environ.get("PRIVACY_NOTICE_READY", "false").strip().lower() == "true"
+        or os.environ.get("AVISO_PRIVACIDAD_PUBLICADO", "false").strip().lower() == "true"
+    )
+    secret_ready = len(os.environ.get("SECRET_KEY", "").strip()) >= 32
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    db_scheme = urlparse(db_url).scheme.lower() if db_url else ""
+    persistent_postgres = db_scheme in {"postgres", "postgresql"}
+    storage_confirmed = os.environ.get("PERSISTENT_STORAGE_CONFIRMED", "false").strip().lower() == "true"
+
     ready = bool(
         valid_token
         and webhook_secret
         and appointment_price()
         and valid_base
         and privacy_published
-        and production_secret_ready
+        and secret_ready
+        and persistent_postgres
+        and storage_confirmed
     )
     return mode, ready
 
@@ -115,16 +128,60 @@ def get_csrf_token() -> str:
     return token
 
 
-def get_db() -> sqlite3.Connection:
+class PostgresConnectionAdapter:
+    """Adapta los placeholders ? del código compartido a %s de psycopg."""
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, sql: str, params=()):
+        return self.connection.execute(sql.replace("?", "%s"), params)
+
+
+@contextmanager
+def get_db():
+    """Usa PostgreSQL si DATABASE_URL está configurada; SQLite queda para desarrollo local."""
+    database_url = os.environ.get("DATABASE_URL", "").strip()
+    if database_url:
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+        except ImportError as exc:
+            raise RuntimeError("Instala psycopg[binary] para usar PostgreSQL.") from exc
+
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql://" + database_url[len("postgres://"):]
+        parsed = urlparse(database_url)
+        query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        query.setdefault("sslmode", "require")
+        database_url = urlunparse(parsed._replace(query=urlencode(query)))
+        conn = psycopg.connect(database_url, row_factory=dict_row, connect_timeout=12)
+        try:
+            yield PostgresConnectionAdapter(conn)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DATABASE_PATH, timeout=20)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db() -> None:
+    using_postgres = bool(os.environ.get("DATABASE_URL", "").strip())
     with get_db() as conn:
         conn.execute(
             """CREATE TABLE IF NOT EXISTS appointments (
@@ -142,10 +199,22 @@ def init_db() -> None:
                 created_at TEXT NOT NULL
             )"""
         )
-        # Migración compatible con bases SQLite creadas por versiones anteriores.
-        columns = {row[1] for row in conn.execute("PRAGMA table_info(appointments)").fetchall()}
-        if "duration_minutes" not in columns:
-            conn.execute("ALTER TABLE appointments ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 30")
+        if using_postgres:
+            columns = {
+                row["column_name"]
+                for row in conn.execute(
+                    """SELECT column_name FROM information_schema.columns
+                       WHERE table_schema = current_schema() AND table_name = 'appointments'"""
+                ).fetchall()
+            }
+            if "duration_minutes" not in columns:
+                conn.execute(
+                    "ALTER TABLE appointments ADD COLUMN IF NOT EXISTS duration_minutes INTEGER NOT NULL DEFAULT 30"
+                )
+        else:
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(appointments)").fetchall()}
+            if "duration_minutes" not in columns:
+                conn.execute("ALTER TABLE appointments ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 30")
         conn.execute(
             """CREATE UNIQUE INDEX IF NOT EXISTS one_active_booking_per_slot
                ON appointments(appointment_date, appointment_time)
@@ -350,7 +419,7 @@ def appointment_slots():
     with get_db() as conn:
         expire_old_pending(conn)
         booked = {
-            row[0]
+            row["appointment_time"]
             for row in conn.execute(
                 """SELECT appointment_time FROM appointments
                    WHERE appointment_date=? AND status IN ('pending_payment','paid')""",
@@ -370,7 +439,7 @@ def create_appointment():
     _, ready = payment_configuration()
     price = appointment_price()
     if not ready or price is None:
-        return jsonify({"error": "Los pagos aún no están configurados. La persona adulta responsable debe completar la cuenta de comercio, el aviso de privacidad, el precio y las variables de seguridad."}), 503
+        return jsonify({"error": "Los pagos aún no están habilitados. La persona adulta titular del servicio debe completar las credenciales comerciales, HTTPS, el aviso de privacidad y una base PostgreSQL persistente."}), 503
 
     data = request.get_json(silent=True) or {}
     name = re.sub(r"\s+", " ", str(data.get("name", "")).strip())
@@ -412,8 +481,11 @@ def create_appointment():
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?)""",
                 (booking_id, name, email, APPOINTMENT_SERVICE, selected_date, selected_time, APPOINTMENT_DURATION_MINUTES, str(price), created_at),
             )
-    except sqlite3.IntegrityError:
-        return jsonify({"error": "Ese horario acaba de ocuparse. Selecciona otro."}), 409
+    except Exception as exc:
+        # SQLite y PostgreSQL informan de forma distinta una restricción UNIQUE.
+        if isinstance(exc, sqlite3.IntegrityError) or getattr(exc, "sqlstate", None) == "23505":
+            return jsonify({"error": "Ese horario acaba de ocuparse. Selecciona otro."}), 409
+        raise
 
     base_url = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
     success_url = f"{base_url}/pago/resultado?booking_id={booking_id}&result=success"
@@ -422,7 +494,6 @@ def create_appointment():
     order_payload = {
         "type": "online",
         "processing_mode": "manual",
-        "capture_mode": "automatic_async",
         "expiration_time": "PT30M",
         "total_amount": f"{price:.2f}",
         "external_reference": booking_id,

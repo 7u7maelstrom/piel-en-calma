@@ -207,10 +207,14 @@
       submitButton.disabled = true;
       statusText.textContent = 'Preparando la reservación y el pago seguro…';
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
         const response = await fetch('/api/citas/crear', {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
+          },
           body: JSON.stringify(payload)
         });
         const result = await response.json();

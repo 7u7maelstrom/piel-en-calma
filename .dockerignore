@@ -1,0 +1,8 @@
+.venv
+.venv-test
+__pycache__
+.env
+instance
+*.sqlite3
+*.db
+.git

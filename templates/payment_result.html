@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Resultado del pago — Piel en Calma</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script defer src="{{ url_for('static', filename='js/payment-result.js') }}"></script>
+
+</head>
+<body>
+  <header class="site-header"><div class="nav-wrap">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">p.</span><span>piel en <strong>calma</strong></span></a>
+    <button class="theme-toggle" id="themeToggle" type="button"><span class="theme-icon">☾</span><span class="theme-label">Modo oscuro</span></button>
+  </div></header>
+  <main class="section-shell result-page">
+    <section class="payment-result-card" aria-live="polite">
+      <div class="payment-result-icon">{% if state == 'paid' %}✓{% elif state in ['payment_failed','payment_error'] %}×{% else %}…{% endif %}</div>
+      <span class="result-status">{{ state|replace('_',' ') }}</span>
+      <h1>Estado de tu cita</h1>
+      <p>{{ message }}</p>
+      <a class="button button-primary" href="{{ url_for('home') }}#citas">Volver a Piel en Calma <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+</body>
+</html>

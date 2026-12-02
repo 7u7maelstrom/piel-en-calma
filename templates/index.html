@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Guía sencilla y realista para cuidar tu piel, aprender sobre exfoliación, cicatrices y estrías.">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Piel en Calma — cuidado consciente de la piel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="#inicio" aria-label="Piel en Calma, inicio">
+        <span class="brand-mark" aria-hidden="true">p.</span>
+        <span>piel en <strong>calma</strong></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <a href="#filosofia">Nuestra idea</a>
+        <a href="#rutina">Mi rutina</a>
+        <a href="#exfoliacion">Exfoliación</a>
+        <a href="#marcas">Marcas y estrías</a>
+        <a href="#citas">Agendar cita</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Activar modo oscuro" title="Cambiar tema">
+        <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Modo oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero section-shell" id="inicio">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> CUIDADO REALISTA · INFORMACIÓN CLARA</span>
+        <h1>Tu piel no necesita ser perfecta. <em>Necesita cuidado.</em></h1>
+        <p class="hero-lead">Un espacio para conocer tu piel, crear hábitos amables y entender qué puede —y qué no puede— hacer el cuidado diario.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#rutina">Crear mi rutina <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#marcas">Explorar guías <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-note"><span class="note-icon" aria-hidden="true">✳</span><span>Sin filtros, sin promesas mágicas. Solo información y constancia.</span></div>
+      </div>
+      <div class="hero-art" aria-label="Ilustración abstracta de formas suaves inspiradas en el cuidado de la piel" role="img">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-sun"></div>
+        <div class="art-leaf leaf-one"></div>
+        <div class="art-leaf leaf-two"></div>
+        <div class="art-card"><span class="art-card-label">UN RECORDATORIO</span><strong>La constancia<br>vale más que<br>la prisa.</strong><span class="art-card-sparkle">✳</span></div>
+        <span class="art-caption">PEQUEÑOS HÁBITOS, GRAN CUIDADO</span>
+      </div>
+    </section>
+
+    <section class="principles section-shell" id="filosofia">
+      <div class="section-heading compact-heading">
+        <span class="eyebrow">EMPEZAR POR LO ESENCIAL</span>
+        <h2>Una rutina sencilla puede ser suficiente.</h2>
+        <p>No hace falta tener muchos productos. Empieza con pasos básicos y observa cómo responde tu piel.</p>
+      </div>
+      <div class="principle-grid">
+        <article class="principle-card">
+          <span class="principle-number">01</span><div class="principle-icon icon-cleanse" aria-hidden="true">◌</div>
+          <h3>Limpieza suave</h3><p>Retira sudor, suciedad y protector solar sin tallar ni dejar la piel tirante.</p>
+        </article>
+        <article class="principle-card">
+          <span class="principle-number">02</span><div class="principle-icon icon-moisture" aria-hidden="true">⌁</div>
+          <h3>Hidratación</h3><p>Ayuda a mantener la barrera de la piel. Elige una textura que te resulte cómoda.</p>
+        </article>
+        <article class="principle-card">
+          <span class="principle-number">03</span><div class="principle-icon icon-sun" aria-hidden="true">☼</div>
+          <h3>Protección solar</h3><p>El protector de amplio espectro SPF 30+ ayuda a prevenir daño solar y el oscurecimiento de algunas marcas.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="routine-section section-shell" id="rutina">
+      <div class="section-heading">
+        <span class="eyebrow">TU PUNTO DE PARTIDA</span>
+        <h2>Arma una rutina <em>a tu ritmo.</em></h2>
+        <p>Elige algunas opciones y obtén una guía básica. No es un diagnóstico ni sustituye la recomendación de dermatología.</p>
+      </div>
+      <div class="routine-layout">
+        <form class="routine-form" id="routineForm">
+          <div class="form-topline"><span>GUÍA PERSONALIZADA</span><span class="step-counter">01 <i>/</i> 02</span></div>
+          <label for="skinType">¿Cómo describirías tu piel?</label>
+          <div class="choice-grid">
+            <label class="choice"><input type="radio" name="tipo" value="normal" checked><span>Normal</span></label>
+            <label class="choice"><input type="radio" name="tipo" value="seca"><span>Seca</span></label>
+            <label class="choice"><input type="radio" name="tipo" value="grasa"><span>Grasa</span></label>
+            <label class="choice"><input type="radio" name="tipo" value="mixta"><span>Mixta</span></label>
+            <label class="choice"><input type="radio" name="tipo" value="sensible"><span>Sensible</span></label>
+          </div>
+          <div class="form-divider"></div>
+          <label for="goal">¿Qué te gustaría priorizar?</label>
+          <select id="goal" name="objetivo" class="select-field">
+            <option value="equilibrio">Mantener una rutina básica</option>
+            <option value="hidratacion">Hidratación</option>
+            <option value="textura">Textura y exfoliación responsable</option>
+            <option value="marcas">Cuidado de marcas y manchas</option>
+          </select>
+          <button class="button button-primary form-submit" type="submit" id="generateRoutine">Generar mi guía <span aria-hidden="true">→</span></button>
+          <p class="form-disclaimer">No compartimos ni guardamos tus respuestas. Se usan únicamente para mostrar esta guía en pantalla.</p>
+        </form>
+
+        <div class="routine-result" id="routineResult" aria-live="polite">
+          <div class="result-empty" id="resultEmpty">
+            <div class="result-sun" aria-hidden="true">✳</div>
+            <span class="eyebrow">TU GUÍA APARECERÁ AQUÍ</span>
+            <h3>Lo simple también funciona.</h3>
+            <p>Selecciona tus preferencias y pulsa “Generar mi guía” para ver pasos de mañana y noche.</p>
+            <div class="result-decoration"><span></span><span></span><span></span></div>
+          </div>
+          <div class="result-content" id="resultContent" hidden>
+            <div class="result-header"><div><span class="eyebrow">TU GUÍA DE CUIDADO</span><h3>Una base para comenzar</h3></div><span class="result-badge" id="resultBadge">Rutina</span></div>
+            <div class="routine-period"><h4><span>☀</span> Por la mañana</h4><ol id="morningList"></ol></div>
+            <div class="routine-period"><h4><span>☾</span> Por la noche</h4><ol id="nightList"></ol></div>
+            <p class="routine-note" id="routineNote"></p>
+            <button class="button button-outline copy-button" id="copyRoutine" type="button">Copiar mi guía <span aria-hidden="true">▣</span></button>
+          </div>
+          <div class="result-loading" id="resultLoading" hidden><span class="loader"></span><p>Preparando tu guía…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exfoliation-section section-shell" id="exfoliacion">
+      <div class="section-heading split-heading">
+        <div><span class="eyebrow">CONOCE ANTES DE PROBAR</span><h2>Exfoliar no significa <em>tallar.</em></h2></div>
+        <p>La exfoliación puede ayudar con algunas texturas, pero no es indispensable para todo el mundo. Hacerla en exceso puede irritar la piel.</p>
+      </div>
+      <div class="exfoliation-grid">
+        <article class="exfoliation-card exfoliation-feature">
+          <div class="exfo-visual visual-chemical"><span class="visual-orb orb-a"></span><span class="visual-orb orb-b"></span><span class="visual-label">AHA / BHA</span></div>
+          <div class="exfo-content"><span class="card-kicker">EXFOLIACIÓN QUÍMICA</span><h3>Activos exfoliantes</h3><p>Algunos productos usan ácidos como AHA o BHA para ayudar a desprender células superficiales. Su tolerancia depende de la fórmula y de cada piel.</p><button class="learn-button" data-open="chemicalInfo" aria-expanded="false">Conocer cuidados <span>＋</span></button><div class="extra-info" id="chemicalInfo" hidden>Introduce un solo producto nuevo a la vez, sigue las instrucciones de su etiqueta y evita combinar varios exfoliantes. No lo uses sobre piel lastimada o irritada. Si eres menor, consulta con un adulto de confianza y un profesional antes de incorporar activos fuertes.</div></div>
+        </article>
+        <article class="exfoliation-card">
+          <div class="exfo-visual visual-soft"><span class="soft-shape shape-a"></span><span class="soft-shape shape-b"></span><span class="visual-label">SUAVIDAD</span></div>
+          <div class="exfo-content"><span class="card-kicker">EXFOLIACIÓN FÍSICA</span><h3>Menos fricción</h3><p>Los gránulos y cepillos pueden causar irritación si se frotan con fuerza. Evita los movimientos agresivos.</p><button class="learn-button" data-open="physicalInfo" aria-expanded="false">Ver recomendaciones <span>＋</span></button><div class="extra-info" id="physicalInfo" hidden>Usa las manos limpias y agua tibia para la limpieza diaria. No necesitas raspar la piel para que esté limpia; evita exfoliar zonas con heridas, quemaduras o inflamación.</div></div>
+        </article>
+      </div>
+      <div class="care-alert"><span class="alert-symbol" aria-hidden="true">!</span><p><strong>Señal para detenerte:</strong> ardor intenso, enrojecimiento persistente, hinchazón o descamación importante. Suspende el producto y pide orientación profesional.</p></div>
+    </section>
+
+    <section class="marks-section section-shell" id="marcas">
+      <div class="section-heading">
+        <span class="eyebrow">INFORMACIÓN SIN MITOS</span>
+        <h2>Marcas, cicatrices <em>y estrías.</em></h2>
+        <p>Son experiencias comunes de la piel. Su aspecto puede cambiar con el tiempo, pero no existe un producto que las borre todas.</p>
+      </div>
+      <div class="marks-grid">
+        <article class="mark-card">
+          <div class="mark-illustration mark-one"><span class="mark-line line-one"></span><span class="mark-line line-two"></span><span class="mark-line line-three"></span></div>
+          <div class="mark-card-body"><span class="card-kicker">01 · TONO</span><h3>Manchas posteriores a granitos</h3><p>Algunas manchas oscuras aparecen después de la inflamación. La protección solar puede ayudar a evitar que se acentúen.</p><p class="truth-label"><span>✓</span> La paciencia y el cuidado suave importan.</p></div>
+        </article>
+        <article class="mark-card">
+          <div class="mark-illustration mark-two"><span class="scar-shape"></span><span class="scar-glow"></span></div>
+          <div class="mark-card-body"><span class="card-kicker">02 · CICATRICES</span><h3>Textura y cicatrices</h3><p>Las cicatrices pueden ser planas, hundidas o elevadas. El tratamiento depende del tipo; las cremas no pueden eliminar todas las cicatrices.</p><p class="truth-label"><span>✓</span> Dermatología puede valorar opciones adecuadas.</p></div>
+        </article>
+        <article class="mark-card">
+          <div class="mark-illustration mark-three"><span class="stretch-line st-one"></span><span class="stretch-line st-two"></span><span class="stretch-line st-three"></span><span class="stretch-line st-four"></span></div>
+          <div class="mark-card-body"><span class="card-kicker">03 · ESTRÍAS</span><h3>Estrías</h3><p>Son marcas frecuentes cuando la piel se estira durante etapas de crecimiento y otros cambios corporales. Suelen aclararse con el tiempo.</p><p class="truth-label"><span>✓</span> Son normales y no necesitan corregirse.</p></div>
+        </article>
+      </div>
+      <div class="marks-footer"><div class="footer-flower" aria-hidden="true">✳</div><div><h3>Tu piel cuenta tu historia.</h3><p>El objetivo del cuidado es acompañar tu piel, no perseguir una apariencia perfecta.</p></div><a class="text-link" href="#faq">Leer preguntas frecuentes <span>→</span></a></div>
+    </section>
+
+    <section class="habit-section section-shell" id="habitos">
+      <div class="habit-copy"><span class="eyebrow">UN DÍA A LA VEZ</span><h2>Pequeños hábitos, <em>sin presión.</em></h2><p>Marca los pasos que realizaste hoy. Tu progreso se guarda en este dispositivo y puedes reiniciarlo cuando quieras.</p><div class="habit-progress"><div class="progress-top"><span>Tu avance de hoy</span><strong id="progressText">0 de 3</strong></div><div class="progress-track"><span id="progressBar"></span></div></div></div>
+      <div class="habit-checklist" id="habitChecklist">
+        <label class="habit-item"><input type="checkbox" data-habit="cleanse"><span class="custom-check" aria-hidden="true">✓</span><span><strong>Limpieza suave</strong><small>Sin tallar ni usar agua demasiado caliente.</small></span><span class="habit-time">MAÑANA / NOCHE</span></label>
+        <label class="habit-item"><input type="checkbox" data-habit="moisturize"><span class="custom-check" aria-hidden="true">✓</span><span><strong>Hidratación</strong><small>Un producto cómodo para tu piel.</small></span><span class="habit-time">A TU RITMO</span></label>
+        <label class="habit-item"><input type="checkbox" data-habit="sun"><span class="custom-check" aria-hidden="true">✓</span><span><strong>Protección solar</strong><small>SPF 30+ de amplio espectro durante el día.</small></span><span class="habit-time">DURANTE EL DÍA</span></label>
+        <button class="reset-habits" id="resetHabits" type="button">Reiniciar registro de hoy ↻</button>
+      </div>
+    </section>
+
+    <section class="booking-section section-shell" id="citas">
+      <div class="section-heading booking-heading">
+        <span class="eyebrow">UN ESPACIO PARA TI</span>
+        <h2>Agenda una cita <em>con calma.</em></h2>
+        <p>Agenda una sesión de orientación y cuidado de la piel. El pago se procesará en un checkout seguro; no escribas datos de tarjeta en esta página.</p>
+      </div>
+      <div class="booking-layout">
+        <div class="booking-info">
+          <span class="booking-kicker">PAGO SEGURO</span>
+          <h3>Tu cita, en unos pasos.</h3>
+          <p>Elige fecha y hora, comparte un correo de contacto y continúa al sitio seguro de Mercado Pago para pagar.</p>
+          <div class="card-brands" aria-label="Tarjetas admitidas, sujeto a disponibilidad de la cuenta de comercio">
+            <span class="card-brand card-visa">VISA</span>
+            <span class="card-brand card-mastercard"><i></i><b>mastercard</b></span>
+          </div>
+          <p class="payment-note">Visa y Mastercard se mostrarán como opciones cuando estén habilitadas para la cuenta de comercio y el país del vendedor.</p>
+          <ul class="booking-benefits">
+            <li><span>✓</span> El pago se procesa en Mercado Pago.</li>
+            <li><span>✓</span> La página no almacena números ni códigos de tarjeta.</li>
+            <li><span>✓</span> La cita solo cambia a pagada cuando el servidor verifica el estado con el proveedor.</li>
+          </ul>
+          <div class="booking-price">
+            <small>PRECIO DE LA CITA</small>
+            <strong>{{ booking_price or '$350.00 MXN' }}</strong>
+            <span>{{ booking_service }} · {{ booking_duration }} minutos</span>
+            <span>{% if booking_enabled %}Importe de la sesión{% else %}El pago se habilitará cuando la cuenta de comercio y las medidas de seguridad estén configuradas{% endif %}</span>
+          </div>
+        </div>
+        <div class="booking-form-card">
+          <form id="appointmentForm" class="appointment-form">
+            <div class="form-heading"><span class="eyebrow">RESERVACIÓN</span><h3>Solicitar mi cita</h3></div>
+            <label for="appointmentName">Nombre</label>
+            <input id="appointmentName" name="name" type="text" maxlength="100" autocomplete="name" placeholder="Tu nombre" required>
+            <label for="appointmentEmail">Correo electrónico</label>
+            <input id="appointmentEmail" name="email" type="email" maxlength="150" autocomplete="email" placeholder="correo@ejemplo.com" required>
+            <div class="booking-datetime">
+              <div><label for="appointmentDate">Fecha</label><input id="appointmentDate" name="date" type="date" required></div>
+              <div><label for="appointmentTime">Hora</label><select id="appointmentTime" name="time" required disabled><option value="">Primero elige una fecha</option></select></div>
+            </div>
+            <label class="booking-consent">
+              <input id="adultConfirmation" name="adult_confirmation" type="checkbox" required>
+              <span>Confirmo que soy una persona adulta o que mi madre, padre o tutor realiza esta reservación y el pago.</span>
+            </label>
+            <label class="booking-consent">
+              <input id="privacyConfirmation" name="privacy_confirmation" type="checkbox" required>
+              <span>Acepto que mi nombre y correo se utilicen únicamente para gestionar esta solicitud y he leído el <a href="#avisoPrivacidad">aviso de privacidad</a>.</span>
+            </label>
+            <button class="button button-primary booking-submit" id="appointmentSubmit" type="submit" {% if not booking_enabled %}disabled{% endif %}>
+              {% if booking_enabled %}Continuar al pago{% else %}Pagos todavía no activados{% endif %} <span aria-hidden="true">↗</span>
+            </button>
+            <p class="booking-status" id="appointmentStatus" role="status" aria-live="polite">{% if booking_enabled %}Después de pagar, espera la confirmación del proveedor.{% else %}Falta configurar la cuenta de comercio, el precio y las claves de pago.{% endif %}</p>
+            <p class="booking-small">No introduzcas información médica ni datos bancarios en este formulario. Esta cita es de orientación cosmética y no sustituye una consulta médica.</p>
+          </form>
+        </div>
+      </div>
+      <div class="privacy-placeholder" id="avisoPrivacidad"><strong>Aviso de privacidad:</strong> antes de publicar y recopilar reservaciones, el responsable del sitio debe agregar aquí su aviso de privacidad completo (identidad y contacto del responsable, finalidades, conservación de datos y medios para ejercer derechos). Esta sección es un recordatorio y no sustituye el aviso legal.</div>
+    </section>
+
+
+    <section class="faq-section section-shell" id="faq">
+      <div class="faq-intro"><span class="eyebrow">ACLARAMOS TUS DUDAS</span><h2>Preguntas <em>frecuentes.</em></h2><p>Información breve para tomar decisiones con calma.</p></div>
+      <div class="faq-list">
+        <details><summary>¿Las estrías desaparecen por completo?<span>＋</span></summary><p>Por lo general no desaparecen por completo. Muchas se vuelven menos visibles con el tiempo. Los tratamientos dermatológicos pueden modificar su apariencia, con resultados variables.</p></details>
+        <details><summary>¿Exfoliar todos los días es mejor?<span>＋</span></summary><p>No. La exfoliación frecuente o intensa puede alterar la barrera cutánea. No es un paso obligatorio; la frecuencia depende del producto y de la tolerancia de la piel.</p></details>
+        <details><summary>¿El protector solar sirve para las marcas?<span>＋</span></summary><p>Ayuda a proteger la piel de la radiación UV y puede evitar que ciertas manchas se oscurezcan. No borra cicatrices ni estrías.</p></details>
+        <details><summary>¿Cuándo conviene consultar a dermatología?<span>＋</span></summary><p>Cuando una marca cambia, duele, pica mucho, crece, se eleva, se inflama o te preocupa. También si un producto provoca una reacción persistente.</p></details>
+      </div>
+    </section>
+
+    <section class="closing-cta section-shell">
+      <div class="closing-art" aria-hidden="true"><span class="closing-circle"></span><span class="closing-star">✳</span></div>
+      <div><span class="eyebrow">RECUERDA</span><h2>Cuida tu piel. <em>Respeta tu proceso.</em></h2><p>La información confiable y los hábitos amables son un buen comienzo.</p></div>
+      <a class="button button-light" href="#inicio">Volver al inicio ↑</a>
+    </section>
+  </main>
+
+  <footer class="site-footer section-shell">
+    <a class="brand footer-brand" href="#inicio"><span class="brand-mark">p.</span><span>piel en <strong>calma</strong></span></a>
+    <p>Contenido educativo. No sustituye la valoración de profesionales de salud.</p>
+    <span class="copyright">© <span id="year"></span> Piel en Calma</span>
+  </footer>
+</body>
+</html>

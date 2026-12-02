@@ -89,12 +89,11 @@ def payment_configuration() -> tuple[str, bool]:
         and not parsed.username
         and not parsed.password
     )
-    if mode == "test":
-        valid_token = token.startswith("TEST-")
-    elif mode == "production":
-        valid_token = token.startswith("APP_USR-")
-    else:
-        valid_token = False
+    # Mercado Pago usa el prefijo APP_USR también para Access Tokens de prueba.
+    # El entorno se selecciona explícitamente con MP_MODE y con la credencial
+    # correspondiente copiada desde la pestaña Prueba o Producción.
+    valid_mode = mode in {"test", "production"}
+    valid_token = token.startswith("APP_USR") and valid_mode
 
     # Acepta el nombre usado en versiones anteriores y el nombre del .env.example.
     privacy_published = (

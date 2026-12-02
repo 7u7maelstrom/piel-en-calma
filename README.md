@@ -87,3 +87,25 @@ La página de retorno del checkout no se toma como prueba de pago. El servidor c
 - No marques una cita como pagada por el parámetro de retorno del navegador.
 - La cita solo se marca como pagada tras la consulta server-side a Mercado Pago y la coincidencia de importe, moneda y referencia.
 - La orientación de la página es informativa/general y no sustituye diagnóstico, tratamiento ni consulta dermatológica.
+
+## Credenciales de Mercado Pago (entorno de prueba)
+
+Configura los secretos solo en el panel privado de Render (Environment), nunca en GitHub, HTML o JavaScript. Para esta integración server-side con Checkout Pro vía Orders API, el backend usa el **Access Token**; la Public Key no se utiliza en este flujo de redirección a `checkout_url`.
+
+Variables principales:
+
+- `MP_MODE=test`
+- `MP_ACCESS_TOKEN`: Access Token copiado desde **Integraciones > Piel en Calma > Prueba > Credenciales**. En esta modalidad de Mercado Pago, el Access Token de prueba también comienza con `APP_USR`; no uses un token de Producción para pruebas.
+- `MP_WEBHOOK_SECRET`: firma secreta que Mercado Pago genera en **Configuración de Webhooks** para el entorno Prueba.
+- `PUBLIC_BASE_URL=https://piel-en-calma.onrender.com`
+- `CITA_PRECIO_MXN=350.00`
+- `SECRET_KEY`: valor aleatorio de al menos 32 caracteres.
+- `DATABASE_URL`: conexión PostgreSQL persistente.
+- `PRIVACY_NOTICE_READY=true` solo cuando el aviso completo esté publicado.
+- `PERSISTENT_STORAGE_CONFIRMED=true` solo después de verificar la conexión y persistencia de PostgreSQL.
+
+En Mercado Pago > Configuración de Webhooks, selecciona **Prueba**, configura la URL `https://piel-en-calma.onrender.com/webhooks/mercadopago`, activa el evento **Order (Mercado Pago)** y guarda. Copia la firma secreta resultante a `MP_WEBHOOK_SECRET` dentro de Render.
+
+La ruta `/webhooks/mercadopago` valida `x-signature` y `x-request-id`; después consulta la Order a Mercado Pago y solo marca una cita como pagada cuando coinciden la referencia, el importe, la moneda y el estado acreditado.
+
+**No habilites Producción** hasta completar pruebas, aviso de privacidad, base de datos de larga duración y revisión operativa. El dueño adulto responsable de la actividad comercial debe administrar la cuenta comercial y sus credenciales.
